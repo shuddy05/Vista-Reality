@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { FiCheck, FiX, FiSearch, FiHome, FiUser, FiMail, FiPhone, FiDollarSign } from "react-icons/fi";
+import React, { useState, useEffect } from "react";
+import { FiCheck, FiX, FiSearch, FiHome, FiUser, FiMail, FiPhone } from "react-icons/fi";
 import { VscListFlat } from "react-icons/vsc";
 
 const INITIAL_REQUESTS = [
@@ -45,9 +45,20 @@ const INITIAL_REQUESTS = [
 ];
 
 const ListingRequests = () => {
-  const [requests, setRequests] = useState(INITIAL_REQUESTS);
+  const [requests, setRequests] = useState(() => {
+    try {
+      const saved = localStorage.getItem("vista_demo_listings");
+      return saved ? JSON.parse(saved) : INITIAL_REQUESTS;
+    } catch {
+      return INITIAL_REQUESTS;
+    }
+  });
   const [activeFilter, setActiveFilter] = useState("All");
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("vista_demo_listings", JSON.stringify(requests));
+  }, [requests]);
 
   const handleUpdateStatus = (id, newStatus) => {
     setRequests((prev) =>
@@ -81,11 +92,16 @@ const ListingRequests = () => {
   return (
     <div className="flex flex-col gap-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Landlord Listing Requests</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Review, verify, and approve property submissions from prospective landlords and sellers
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Landlord Listing Requests</h2>
+          <p className="text-sm text-gray-500 mt-1">
+            Review, verify, and approve property submissions from prospective landlords and sellers
+          </p>
+        </div>
+        <span className="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+          Preview Mode (Saved Locally)
+        </span>
       </div>
 
       {/* Stats Cards */}

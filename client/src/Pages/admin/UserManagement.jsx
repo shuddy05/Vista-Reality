@@ -50,6 +50,15 @@ const UserManagement = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!deleteModalUser) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape" && !deleteLoading) setDeleteModalUser(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [deleteModalUser, deleteLoading]);
+
   const handleDeleteUser = async () => {
     if (!deleteModalUser) return;
     setDeleteLoading(true);
@@ -253,22 +262,38 @@ const UserManagement = () => {
 
       {/* Confirmation Modal */}
       {deleteModalUser && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100 flex flex-col gap-5">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-user-modal-title"
+          onClick={() => !deleteLoading && setDeleteModalUser(null)}
+          className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100 flex flex-col gap-5 animate-scale-in"
+          >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
                   <FiAlertTriangle size={20} />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">Delete User Account</h3>
+                  <h3
+                    id="delete-user-modal-title"
+                    className="text-lg font-bold text-gray-900"
+                  >
+                    Delete User Account
+                  </h3>
                   <p className="text-xs text-gray-500 mt-0.5">
                     This action is permanent and cannot be undone.
                   </p>
                 </div>
               </div>
               <button
-                onClick={() => setDeleteModalUser(null)}
+                type="button"
+                aria-label="Close delete confirmation modal"
+                onClick={() => !deleteLoading && setDeleteModalUser(null)}
                 className="text-gray-400 hover:text-gray-600 cursor-pointer p-1"
               >
                 <IoClose size={20} />

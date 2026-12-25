@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FiCalendar, FiClock, FiUser, FiPhone, FiMail, FiCheck, FiX, FiSearch } from "react-icons/fi";
 import { MdOutlineTour } from "react-icons/md";
 
@@ -42,9 +42,20 @@ const INITIAL_TOURS = [
 ];
 
 const TourRequests = () => {
-  const [tours, setTours] = useState(INITIAL_TOURS);
+  const [tours, setTours] = useState(() => {
+    try {
+      const saved = localStorage.getItem("vista_demo_tours");
+      return saved ? JSON.parse(saved) : INITIAL_TOURS;
+    } catch {
+      return INITIAL_TOURS;
+    }
+  });
   const [activeFilter, setActiveFilter] = useState("All");
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("vista_demo_tours", JSON.stringify(tours));
+  }, [tours]);
 
   const handleUpdateStatus = (id, newStatus) => {
     setTours((prev) =>
@@ -80,11 +91,16 @@ const TourRequests = () => {
   return (
     <div className="flex flex-col gap-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Property Tour Requests</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Review, approve, and manage in-person and virtual property tour bookings
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Property Tour Requests</h2>
+          <p className="text-sm text-gray-500 mt-1">
+            Review, approve, and manage in-person and virtual property tour bookings
+          </p>
+        </div>
+        <span className="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+          Preview Mode (Saved Locally)
+        </span>
       </div>
 
       {/* Stats Cards */}

@@ -73,4 +73,9 @@ const propertySchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+propertySchema.index({ availability: 1, createdAt: -1 });
+propertySchema.index({ availability: 1, status: 1, type: 1, price: 1 });
+propertySchema.index({ savedProperties: 1 });
+propertySchema.index({ owner: 1 });
+
 export default mongoose.model("Property", propertySchema);

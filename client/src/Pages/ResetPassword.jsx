@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import image1 from "../assets/images/log1.png";
 import { useForm } from "react-hook-form";
@@ -19,6 +19,12 @@ const ResetPassword = () => {
   const email = location.state?.email;
   const otp = location.state?.otp;
 
+  useEffect(() => {
+    if (!email || !otp) {
+      navigate("/forgot-password", { replace: true });
+    }
+  }, [email, otp, navigate]);
+
   const {
     register,
     handleSubmit,
@@ -37,15 +43,17 @@ const ResetPassword = () => {
         confirmPassword,
       });
       navigate("/login");
-    } catch (error) {
-      setError(handleAuthError(error));
+    } catch (err) {
+      setError(handleAuthError(err));
     } finally {
       setLoading(false);
     }
   };
 
+  if (!email || !otp) return null;
+
   return (
-    <main className="min-h-screen bg-[#f5f5e8] flex items-center justify-center py-10">
+    <main className="min-h-screen bg-surface-warm flex items-center justify-center py-10">
       <form
         onSubmit={handleSubmit(handleReset)}
         className="layout w-full flex justify-center lg:flex-row lg:justify-between items-center gap-12"
@@ -55,29 +63,36 @@ const ResetPassword = () => {
             Reset Your Password
           </h1>
           <p className="text-sm sm:text-base text-gray-500 mb-6">
-            You're just one step away from accessing your account.
+            You&apos;re just one step away from accessing your account.
           </p>
 
           <div className="flex flex-col gap-2 mb-4">
-            <label className="text-base font-medium text-gray-800" htmlFor="password">
+            <label
+              className="text-base font-medium text-gray-800"
+              htmlFor="password"
+            >
               New Password <span className="text-red-500 font-bold">*</span>
             </label>
             <div className="relative">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
                 {...register("password")}
                 placeholder="Enter your password"
                 className={`w-full h-12 px-4 pr-11 border bg-white rounded-xl text-sm outline-none transition-all ${
-                  errors.password ? "border-red-500 focus:ring-2 focus:ring-red-200" : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  errors.password
+                    ? "border-red-500 focus:ring-2 focus:ring-red-200"
+                    : "border-gray-300 focus:border-brand focus:ring-2 focus:ring-brand/20"
                 }`}
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((prev) => !prev)}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
               </button>
             </div>
             {errors.password && (
@@ -88,25 +103,40 @@ const ResetPassword = () => {
           </div>
 
           <div className="flex flex-col gap-2 mb-6">
-            <label className="text-base font-medium text-gray-800" htmlFor="confirmPassword">
+            <label
+              className="text-base font-medium text-gray-800"
+              htmlFor="confirmPassword"
+            >
               Confirm Password <span className="text-red-500 font-bold">*</span>
             </label>
             <div className="relative">
               <input
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
+                autoComplete="new-password"
                 placeholder="Re-enter your password"
                 {...register("confirmPassword")}
                 className={`w-full h-12 px-4 pr-11 border bg-white rounded-xl text-sm outline-none transition-all ${
-                  errors.confirmPassword ? "border-red-500 focus:ring-2 focus:ring-red-200" : "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  errors.confirmPassword
+                    ? "border-red-500 focus:ring-2 focus:ring-red-200"
+                    : "border-gray-300 focus:border-brand focus:ring-2 focus:ring-brand/20"
                 }`}
               />
               <button
                 type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide confirm password"
+                    : "Show confirm password"
+                }
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
               >
-                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showConfirmPassword ? (
+                  <FiEyeOff size={18} />
+                ) : (
+                  <FiEye size={18} />
+                )}
               </button>
             </div>
             {errors.confirmPassword && (
@@ -117,7 +147,7 @@ const ResetPassword = () => {
           </div>
 
           {error && (
-            <p className="text-red-500 text-sm mb-4 bg-red-50 p-2.5 rounded-lg border border-red-200">
+            <p className="text-red-600 text-sm mb-4 bg-red-50 p-2.5 rounded-lg border border-red-200">
               {error}
             </p>
           )}
@@ -125,21 +155,28 @@ const ResetPassword = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 cursor-pointer bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm sm:text-[15px] font-semibold rounded-xl shadow-md transition-colors"
+            className="w-full h-12 cursor-pointer bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm sm:text-[15px] font-semibold rounded-xl shadow-md shadow-brand/20 transition-colors"
           >
             {loading ? "Resetting..." : "Reset Password"}
           </button>
 
-          <Link to="/login">
-            <p className="text-gray-600 hover:text-gray-800 cursor-pointer text-center mt-6 text-sm">
-              Remember your password?{" "}
-              <span className="text-[#7065F0] font-semibold">Login</span>
-            </p>
-          </Link>
+          <p className="text-gray-600 text-center mt-6 text-sm">
+            Remember your password?{" "}
+            <Link
+              to="/login"
+              className="text-brand font-semibold hover:underline"
+            >
+              Login
+            </Link>
+          </p>
         </div>
 
         <div className="hidden lg:flex shadow-2xl rounded-3xl overflow-hidden">
-          <img src={image1} alt="Interior" className="max-w-[480px] object-cover" />
+          <img
+            src={image1}
+            alt="Modern living room interior"
+            className="max-w-[480px] object-cover"
+          />
         </div>
       </form>
     </main>

@@ -1,7 +1,14 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { IoClose } from "react-icons/io5";
 import { BsCheckSquareFill } from "react-icons/bs";
-import { motion } from "framer-motion";
+import {
+  formatRooms,
+  formatBath,
+  formatArea,
+  formatParking,
+  formatPriceSuffix,
+  FALLBACK_PROPERTY_IMAGE,
+} from "../../utils/formatters";
 
 const ViewPropertyModal = ({
   property,
@@ -9,28 +16,36 @@ const ViewPropertyModal = ({
   onEdit,
   onToggleAvailability,
 }) => {
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="view-property-title"
+      onClick={onClose}
+      className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fade-in"
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.92, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        transition={{ type: "spring", damping: 25, stiffness: 300 }}
-        className="bg-white rounded-3xl w-full max-w-[600px] max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100"
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-3xl w-full max-w-[600px] max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 animate-scale-in"
       >
         <div className="flex items-center justify-between p-5 border-b border-gray-100 sticky top-0 bg-white/95 backdrop-blur-md z-10">
           <div>
-            <h2 className="font-semibold text-lg">Property Details</h2>
+            <h2 id="view-property-title" className="font-semibold text-lg">
+              Property Details
+            </h2>
             <p className="text-sm text-gray-500">{property.location}</p>
           </div>
           <button
             type="button"
+            aria-label="Close property details modal"
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 cursor-pointer p-1 rounded-full hover:bg-gray-100 transition-colors"
           >
@@ -39,14 +54,15 @@ const ViewPropertyModal = ({
         </div>
 
         <div className="p-5 flex flex-col gap-5">
-        
           <img
-            src={property.images[0]}
+            src={property.images?.[0] || FALLBACK_PROPERTY_IMAGE}
             alt={property.title}
-            className="w-full h-[200px] object-cover rounded-xl"
+            onError={(e) => {
+              e.currentTarget.src = FALLBACK_PROPERTY_IMAGE;
+            }}
+            className="w-full h-[200px] object-cover rounded-xl bg-gray-100"
           />
 
-         
           <div className="flex flex-col gap-4">
             <h3 className="font-semibold text-base border-b border-gray-100 pb-2">
               Basic Information
@@ -66,80 +82,68 @@ const ViewPropertyModal = ({
               </p>
             </div>
 
-            <div className="flex flex-col gap-1">
-              <p className="text-sm text-gray-500">Property Type</p>
-              <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
-                {property.type}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <p className="text-sm text-gray-500">Price</p>
-              <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
-                ₦{property.price.toLocaleString()}/year
-              </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1">
+                <p className="text-sm text-gray-500">Property Type</p>
+                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
+                  {property.type}
+                </p>
+              </div>
+              <div className="flex flex-col gap-1">
+                <p className="text-sm text-gray-500">Price</p>
+                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
+                  ₦{Number(property.price || 0).toLocaleString()}
+                  {formatPriceSuffix(property.status)}
+                </p>
+              </div>
             </div>
           </div>
 
-         
           <div className="flex flex-col gap-4">
             <h3 className="font-semibold text-base border-b border-gray-100 pb-2">
               Location
             </h3>
-            <div className="flex flex-col gap-1">
-              <p className="text-sm text-gray-500">Location</p>
-              <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
-                {property.location}
-              </p>
-            </div>
+            <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
+              {property.location}
+            </p>
           </div>
 
-         
           <div className="flex flex-col gap-4">
             <h3 className="font-semibold text-base border-b border-gray-100 pb-2">
-              Amenities
+              Amenities &amp; Specs
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="flex flex-col gap-1">
-                <p className="text-sm text-gray-500">Bedroom</p>
-                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
-                  {typeof property.rooms === "number"
-                    ? `${property.rooms} ${property.rooms === 1 ? "Bedroom" : "Bedrooms"}`
-                    : property.rooms}
+                <p className="text-xs text-gray-500">Bedroom</p>
+                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50">
+                  {formatRooms(property.rooms, true)}
                 </p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-sm text-gray-500">Bathroom</p>
-                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
-                  {typeof property.bath === "number"
-                    ? `${property.bath} ${property.bath === 1 ? "Bathroom" : "Bathrooms"}`
-                    : property.bath}
+                <p className="text-xs text-gray-500">Bathroom</p>
+                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50">
+                  {formatBath(property.bath, true)}
                 </p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-sm text-gray-500">Square Area</p>
-                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
-                  {typeof property.squareArea === "number"
-                    ? `${property.squareArea.toLocaleString()} sq ft`
-                    : property.squareArea}
+                <p className="text-xs text-gray-500">Square Area</p>
+                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50">
+                  {formatArea(property.squareArea)}
                 </p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-sm text-gray-500">Parking</p>
-                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
-                  {typeof property.parking === "number"
-                    ? `${property.parking} ${property.parking === 1 ? "Space" : "Spaces"}`
-                    : property.parking}
+                <p className="text-xs text-gray-500">Parking</p>
+                <p className="text-sm font-medium text-gray-800 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50">
+                  {formatParking(property.parking)}
                 </p>
               </div>
             </div>
 
-       
             {property.features?.length > 0 && (
               <div className="grid grid-cols-2 gap-2">
                 {property.features.map((feat, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <BsCheckSquareFill className="text-[#7065F0] w-4 h-4 shrink-0" />
+                    <BsCheckSquareFill className="text-brand w-4 h-4 shrink-0" />
                     <span className="text-sm text-gray-700">{feat}</span>
                   </div>
                 ))}
@@ -151,7 +155,7 @@ const ViewPropertyModal = ({
             <button
               type="button"
               onClick={onEdit}
-              className="px-5 py-2.5 rounded-xl border border-[#7065F0] text-[#7065F0] text-sm font-semibold hover:bg-purple-50 cursor-pointer transition-colors"
+              className="px-5 py-2.5 rounded-xl border border-brand text-brand text-sm font-semibold hover:bg-brand-soft cursor-pointer transition-colors"
             >
               Edit
             </button>
@@ -161,10 +165,10 @@ const ViewPropertyModal = ({
                 onToggleAvailability(property._id, property.availability);
                 onClose();
               }}
-              className={`px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer text-white shadow-sm transition-colors ${
+              className={`px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer text-white shadow-xs transition-colors ${
                 property.availability === "Available"
                   ? "bg-red-500 hover:bg-red-600"
-                  : "bg-green-500 hover:bg-green-600"
+                  : "bg-green-600 hover:bg-green-700"
               }`}
             >
               {property.availability === "Available"
@@ -173,8 +177,8 @@ const ViewPropertyModal = ({
             </button>
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 };
 

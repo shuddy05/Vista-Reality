@@ -1,16 +1,17 @@
 import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { RxHamburgerMenu } from "react-icons/rx";
 import { useAuth } from "../../context/AuthContext";
-import arrowDown from "../../assets/images/Vector.png";
-import { useLocation } from "react-router-dom";
-import { IoMdNotificationsOutline } from "react-icons/io";
 import image from "../../assets/images/newpass.jpg";
 
-const Topbar = () => {
+const Topbar = ({ onOpenSidebar }) => {
   const { user } = useAuth();
   const { pathname } = useLocation();
 
   const getTitle = () => {
     if (pathname.includes("dashboard")) return "Dashboard";
+    if (pathname.includes("properties/add")) return "Add New Property";
+    if (pathname.includes("properties/edit")) return "Edit Property";
     if (pathname.includes("properties")) return "My Properties";
     if (pathname.includes("users")) return "User Management";
     if (pathname.includes("tours")) return "Tour Requests";
@@ -20,34 +21,42 @@ const Topbar = () => {
   };
 
   return (
-    <header className="w-full h-[85px] bg-white flex items-center justify-between px-6 border-b border-gray-100 shadow-sm shrink-0">
-      <h1 className="font-bold text-xl text-gray-900">{getTitle()}</h1>
-      <div className="flex items-center gap-6">
+    <header className="w-full h-[76px] sm:h-[85px] bg-white flex items-center justify-between px-4 sm:px-6 border-b border-gray-100 shadow-xs shrink-0">
+      <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
-          className="w-11 h-11 rounded-full bg-[#F5F7FA] hover:bg-purple-50 flex items-center justify-center cursor-pointer transition-colors"
+          onClick={onOpenSidebar}
+          aria-label="Open navigation sidebar"
+          className="lg:hidden p-2 rounded-lg text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
         >
-          <IoMdNotificationsOutline size={24} className="text-gray-600 hover:text-[#7065F0]" />
+          <RxHamburgerMenu size={22} />
         </button>
-
-        <div className="flex gap-3 items-center cursor-pointer p-1 rounded-xl">
-          <div className="w-[42px] h-[42px] rounded-full ring-2 ring-[#7065F0]/20 overflow-hidden">
-            <img
-              src={image}
-              alt=""
-              className="w-full h-full object-cover rounded-full"
-            />
-          </div>
-
-          <div>
-            <p className="text-gray-500 font-medium text-xs">Admin</p>
-            <h2 className="text-gray-800 font-semibold text-sm">
-              {user?.email || "Useradmin@gmail.com"}
-            </h2>
-          </div>
-          <img src={arrowDown} alt="" className="w-2.5 opacity-60" />
-        </div>
+        <h1 className="font-bold text-lg sm:text-xl text-gray-900 truncate">
+          {getTitle()}
+        </h1>
       </div>
+
+      <Link
+        to="/admin/settings"
+        className="flex gap-3 items-center p-1.5 rounded-xl hover:bg-gray-50 transition-colors shrink-0"
+      >
+        <div className="w-10 h-10 rounded-full ring-2 ring-brand/20 overflow-hidden shrink-0">
+          <img
+            src={image}
+            alt="Admin profile"
+            width={40}
+            height={40}
+            className="w-full h-full object-cover rounded-full"
+          />
+        </div>
+
+        <div className="hidden sm:block text-left">
+          <p className="text-gray-500 font-medium text-xs">Administrator</p>
+          <p className="text-gray-800 font-semibold text-sm max-w-[200px] truncate">
+            {user?.email || "Admin"}
+          </p>
+        </div>
+      </Link>
     </header>
   );
 };

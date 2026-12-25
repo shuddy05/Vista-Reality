@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -28,11 +28,31 @@ const AdminAcountSettings = () => {
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const [notifications, setNotifications] = useState({
-    listingInquiries: true,
-    userRegistrations: true,
-    securityAlerts: true,
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const saved = localStorage.getItem("vista_admin_notifications");
+      return saved
+        ? JSON.parse(saved)
+        : {
+            listingInquiries: true,
+            userRegistrations: true,
+            securityAlerts: true,
+          };
+    } catch {
+      return {
+        listingInquiries: true,
+        userRegistrations: true,
+        securityAlerts: true,
+      };
+    }
   });
+
+  useEffect(() => {
+    localStorage.setItem(
+      "vista_admin_notifications",
+      JSON.stringify(notifications),
+    );
+  }, [notifications]);
 
   const {
     register,
@@ -121,6 +141,7 @@ const AdminAcountSettings = () => {
                 />
                 <button
                   type="button"
+                  aria-label={showCurrent ? "Hide current password" : "Show current password"}
                   onClick={() => setShowCurrent(!showCurrent)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
                 >
@@ -145,6 +166,7 @@ const AdminAcountSettings = () => {
                 />
                 <button
                   type="button"
+                  aria-label={showNew ? "Hide new password" : "Show new password"}
                   onClick={() => setShowNew(!showNew)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
                 >
@@ -169,6 +191,7 @@ const AdminAcountSettings = () => {
                 />
                 <button
                   type="button"
+                  aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
                   onClick={() => setShowConfirm(!showConfirm)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
                 >

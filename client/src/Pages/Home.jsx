@@ -1,12 +1,21 @@
-import React from "react";
-import { lazy } from "react";
-const HomeComponents = lazy(() => import("../Components/HomeComponents"));
-const HeroSection = lazy(() => import("../Components/HeroSection"));
-const FeaturesProperties = lazy(
-  () => import("../Components/FeaturesProperties"),
-);
+import React, { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import HeroSection from "../Components/HeroSection";
+import FeaturesProperties from "../Components/FeaturesProperties";
+import HomeComponents from "../Components/HomeComponents";
 
 const Home = () => {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const el = document.getElementById(hash.slice(1));
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  }, [hash]);
+
   return (
     <main>
       <HeroSection />

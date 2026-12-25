@@ -1,27 +1,38 @@
 import React from "react";
 import { PiBedBold, PiBathtubBold } from "react-icons/pi";
+import { IoLocationOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import BookmarkButton from "./BookmarkButton";
+import {
+  formatRooms,
+  formatBath,
+  formatPriceSuffix,
+  FALLBACK_PROPERTY_IMAGE,
+} from "../utils/formatters";
 
-const PropertyCard = ({ property }) => {
+const PropertyCard = ({ property, onBookmarkToggle }) => {
   const {
     _id,
-    images,
+    images = [],
     title,
     location,
-    price,
+    price = 0,
     rooms,
     bath,
     status,
     savedProperties,
+    isSaved,
   } = property;
 
+  const coverImage = images[0] || FALLBACK_PROPERTY_IMAGE;
+  const detailUrl = `/detail-properties/${_id}`;
+
   return (
-    <div className="flex flex-col h-full group transition-transform duration-200 hover:-translate-y-1">
-      <div className="rounded-[14px] border border-gray-200 bg-white shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col h-full">
-        <div className="relative h-56 sm:h-64 shrink-0 overflow-hidden">
+    <article className="flex flex-col h-full group transition-transform duration-200 hover:-translate-y-1">
+      <div className="rounded-[14px] border border-gray-200 bg-white shadow-sm hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col h-full">
+        <div className="relative h-56 sm:h-64 shrink-0 overflow-hidden bg-gray-100">
           <span
-            className={`absolute top-4 left-4 z-10 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-white text-xs sm:text-sm font-medium shadow-sm ${
+            className={`absolute top-4 left-4 z-10 rounded-full px-3 sm:px-4 py-1.5 text-white text-xs sm:text-sm font-medium shadow-sm ${
               status === "For Sale" ? "bg-[#097521]" : "bg-[#FF7A37]"
             }`}
           >
@@ -32,62 +43,69 @@ const PropertyCard = ({ property }) => {
             <BookmarkButton
               propertyId={_id}
               savedProperties={savedProperties}
+              isSaved={isSaved}
+              onToggle={onBookmarkToggle}
             />
           </div>
 
-          <img
-            src={images[0]}
-            alt={title}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          />
+          <Link to={detailUrl} className="block h-full w-full">
+            <img
+              src={coverImage}
+              alt={title}
+              loading="lazy"
+              decoding="async"
+              onError={(e) => {
+                e.currentTarget.src = FALLBACK_PROPERTY_IMAGE;
+              }}
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+          </Link>
         </div>
 
         <div className="p-4 sm:p-5 flex flex-col justify-between flex-1">
-          <div className="space-y-2 sm:space-y-3">
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-900 group-hover:text-[#7065F0] transition-colors line-clamp-1">
-              {title}
-            </h2>
-            <p className="text-sm sm:text-base text-[#403F3F] line-clamp-1">{location}</p>
-            <div className="flex items-center gap-4 sm:gap-6 text-gray-600">
+          <div className="space-y-2 sm:space-y-2.5">
+            <Link to={detailUrl} className="block">
+              <h3 className="text-lg sm:text-xl font-semibold text-gray-900 group-hover:text-brand transition-colors line-clamp-1">
+                {title}
+              </h3>
+            </Link>
+            <p className="text-sm sm:text-base text-[#403F3F] flex items-center gap-1.5 line-clamp-1">
+              <IoLocationOutline className="shrink-0 text-brand" />
+              <span className="truncate">{location}</span>
+            </p>
+            <div className="flex items-center gap-4 sm:gap-6 text-gray-600 pt-0.5">
               <div className="flex items-center gap-2">
-                <PiBedBold className="text-[#7065F0]" />
-                <p className="text-sm sm:text-base">
-                  {typeof rooms === "number"
-                    ? `${rooms} ${rooms === 1 ? "bed" : "beds"}`
-                    : rooms?.includes?.("bed")
-                      ? rooms
-                      : `${rooms} beds`}
-                </p>
+                <PiBedBold className="text-brand shrink-0" />
+                <span className="text-sm sm:text-base">
+                  {formatRooms(rooms)}
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <PiBathtubBold className="text-[#7065F0]" />
-                <p className="text-sm sm:text-base">
-                  {typeof bath === "number"
-                    ? `${bath} ${bath === 1 ? "bath" : "baths"}`
-                    : bath?.includes?.("bath")
-                      ? bath
-                      : `${bath} baths`}
-                </p>
+                <PiBathtubBold className="text-brand shrink-0" />
+                <span className="text-sm sm:text-base">{formatBath(bath)}</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-5 sm:mt-6 flex items-center justify-between pt-3 border-t border-gray-100">
-            <Link to={`/detail-properties/${_id}`}>
-              <button
-                type="button"
-                className="rounded-lg cursor-pointer bg-purple-500 hover:bg-purple-600 px-4 sm:px-6 py-2 sm:py-2.5 text-white text-sm sm:text-base font-medium shadow-sm transition-colors"
-              >
-                Details
-              </button>
+          <div className="mt-5 sm:mt-6 flex items-center justify-between gap-2 pt-3 border-t border-gray-100">
+            <Link
+              to={detailUrl}
+              className="rounded-lg bg-brand hover:bg-brand-hover px-4 sm:px-6 py-2 sm:py-2.5 text-white text-sm sm:text-base font-medium shadow-sm transition-colors shrink-0"
+            >
+              Details
             </Link>
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-900">
-              ₦{price.toLocaleString()}
-            </h3>
+            <p className="text-lg sm:text-xl font-bold text-gray-900 text-right truncate">
+              ₦{Number(price).toLocaleString()}
+              {formatPriceSuffix(status) && (
+                <span className="text-xs font-normal text-gray-500">
+                  {formatPriceSuffix(status)}
+                </span>
+              )}
+            </p>
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

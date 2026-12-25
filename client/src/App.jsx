@@ -3,19 +3,19 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./Components/ProtectedRoute";
 import PublicRoute from "./Components/PublicRoute";
+import RootLayout from "./layout/RootLayout";
+import Home from "./Pages/Home";
+import Loading from "./utils/Loading";
 
-const RootLayout = lazy(() => import("./layout/RootLayout"));
 const AuthLayout = lazy(() => import("./layout/AuthLayout"));
 const Login = lazy(() => import("./Pages/Login"));
 const Register = lazy(() => import("./Pages/Register"));
 const ForgotPassword = lazy(() => import("./Pages/ForgetPassword"));
 const VerifyOTP = lazy(() => import("./Pages/VerifyOtp"));
 const ResetPassword = lazy(() => import("./Pages/ResetPassword"));
-const Home = lazy(() => import("./Pages/Home"));
 const Properties = lazy(() => import("./Pages/Properties"));
 const DetailedProperties = lazy(() => import("./Pages/DetailedProperties"));
 const Error404 = lazy(() => import("./Pages/Error404Page"));
-const Loading = lazy(() => import("./utils/Loading"));
 const SavedProperties = lazy(() => import("./Pages/SavedProperties"));
 const AccountSettings = lazy(() => import("./Pages/AccountSettings"));
 
@@ -63,7 +63,13 @@ const App = () => {
               />
             </Route>
 
-            <Route element={<AuthLayout />}>
+            <Route
+              element={
+                <PublicRoute>
+                  <AuthLayout />
+                </PublicRoute>
+              }
+            >
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />

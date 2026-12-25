@@ -35,6 +35,7 @@ api.interceptors.response.use(
       ].some((route) => error.config.url.includes(route));
       if (!isAuthRoute) {
         localStorage.removeItem("token");
+        localStorage.removeItem("user");
         window.location.href = "/login";
       }
     }

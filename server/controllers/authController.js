@@ -27,8 +27,10 @@ export const Register = async (req, res) => {
     });
 
     const safeUser = {
+      _id: user._id,
       id: user._id,
       email: user.email,
+      role: user.role,
     };
 
     res
@@ -55,8 +57,10 @@ export const Login = async (req, res) => {
     }
 
     const safeUser = {
+      _id: user._id,
       id: user._id,
       email: user.email,
+      role: user.role,
     };
     const isPasswordMatch = await bcrypt.compare(password, user.password);
     if (!isPasswordMatch) {
@@ -75,7 +79,20 @@ export const Login = async (req, res) => {
 
 export const getUser = async (req, res) => {
   try {
-    const user = await User.findById(req.user.userId).select("-password");
+    if (req.user?.email) {
+      return res.status(200).json({
+        user: {
+          _id: req.user._id || req.user.userId,
+          email: req.user.email,
+          role: req.user.role,
+          createdAt: req.user.createdAt,
+        },
+      });
+    }
+
+    const user = await User.findById(req.user.userId)
+      .select("-password -resetOTP -resetOTPExpire")
+      .lean();
 
     if (!user) {
       return res.status(404).json({
@@ -83,9 +100,7 @@ export const getUser = async (req, res) => {
       });
     }
 
-    res.status(200).json({
-      user,
-    });
+    res.status(200).json({ user });
   } catch (error) {
     res.status(500).json({
       message: "Failed to fetch user",
